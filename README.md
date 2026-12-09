@@ -76,6 +76,7 @@ This program should fulfill certian requirements:
 - [x] nicer UI
   - [x] display tags and assignees
 - [ ] config options
+  - [ ] allow flags that override configuration
   - [ ] ignore confirmations (don't prompt before removing task)
 - [x] contrasting actions ( add/remove, done/uncheck )
 - [ ] comply with [todo.md](https://github.com/todomd/todo.md)
