@@ -3,14 +3,26 @@
 ```shell
 # list everything (more than listed here)
 todo --help
+
 # list your tasks
 todo
+todo list        # same as above (alias: ls)
+
 # add a task
-todo add "show readers how to use this tool"
-# mark a task as done
-todo done 1
-# delete a task
-todo remove 1
+todo add "show readers how to use this tool"   # alias: a
+
+# mark a task as done (marks an already-done task as not done)
+todo done 1      # alias: d
+
+# uncheck a task explicitly
+todo uncheck 1   # alias: u
+
+# delete a task (asks for confirmation: y/n/a)
+todo remove 1    # alias: rm
+
+# filter listed tasks
+todo --unchecked-only   # or -u
+todo --checked-only     # or -c
 ```
 
 # Installation
@@ -29,7 +41,9 @@ cargo install --path=.
 # Configuration
 
 Upon launching the program for the first time it will ask you whether it should create a configuration file in `~/.config/todo-md-rs/`.
-the following parameters are allowed:
+If the configured todo file does not exist, it will also prompt you to create it (or enter a different path/filename, which updates the config).
+
+The following parameters are allowed:
 
 | parameter | value | explanation |
 | --- | --- | --- |
@@ -76,7 +90,7 @@ This program should fulfill certian requirements:
 - [x] nicer UI
   - [x] display tags and assignees
 - [ ] config options
-  - [ ] allow flags that override configuration
+  - [x] allow flags that override configuration (filter: `--checked-only` / `--unchecked-only`)
   - [ ] ignore confirmations (don't prompt before removing task)
 - [x] contrasting actions ( add/remove, done/uncheck )
 - [ ] comply with [todo.md](https://github.com/todomd/todo.md)
