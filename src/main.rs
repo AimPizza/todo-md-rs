@@ -3,6 +3,7 @@ use crate::todo::*;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser, Debug)]
+#[command(version)]
 struct Args {
     #[command(subcommand)]
     command: Option<Commands>,
