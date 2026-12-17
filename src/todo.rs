@@ -171,7 +171,14 @@ pub fn strings_to_todo(lines: Vec<String>, conf_todo: &TodoConfig) -> Vec<TodoIt
             // TITLE
             item.title = l_mut.trim().to_string(); // take what's left for the title
 
-            item_list.push(item.clone());
+            let include = match conf_todo.filter {
+                FilterOption::None => true,
+                FilterOption::CheckedOnly => item.is_completed,
+                FilterOption::UncheckedOnly => !item.is_completed,
+            };
+            if include {
+                item_list.push(item.clone());
+            }
         }
     }
 
@@ -230,25 +237,33 @@ impl TodoItem {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FilterOption {
+    CheckedOnly,
+    UncheckedOnly,
+    None,
+}
 pub struct TodoConfig {
-    pub completion_style: Regex,
-    pub completion_done: Regex,
-    pub date_format: Regex,
-    pub tag_format: Regex,
     pub assignee_format: Regex,
-    pub example_todo: String,
+    pub completion_done: Regex,
+    pub completion_style: Regex,
+    pub date_format: Regex,
     pub example_done: String,
+    pub example_todo: String,
+    pub filter: FilterOption,
+    pub tag_format: Regex,
 }
 impl TodoConfig {
     pub fn new(conf_file: &ConfigFile) -> TodoConfig {
         let default_md: TodoConfig = TodoConfig {
-            completion_style: Regex::new(r"^\s*-\s*\[[ xX]\]").unwrap(),
-            completion_done: Regex::new(r"^\s*-\s*\[[^\s]\]").unwrap(),
-            date_format: Regex::new(r"(?:^|\s)(\d{4}-\d{2}-\d{2})(?:\s|$)").unwrap(),
-            tag_format: Regex::new(r"#\w+").unwrap(),
             assignee_format: Regex::new(r"@\w+").unwrap(),
-            example_todo: String::from("- [ ]"),
+            completion_done: Regex::new(r"^\s*-\s*\[[^\s]\]").unwrap(),
+            completion_style: Regex::new(r"^\s*-\s*\[[ xX]\]").unwrap(),
+            date_format: Regex::new(r"(?:^|\s)(\d{4}-\d{2}-\d{2})(?:\s|$)").unwrap(),
             example_done: String::from("- [X]"),
+            example_todo: String::from("- [ ]"),
+            filter: FilterOption::None,
+            tag_format: Regex::new(r"#\w+").unwrap(),
         };
 
         // Markdown style
@@ -258,13 +273,14 @@ impl TodoConfig {
         // Logseq style
         else if conf_file.format.checkbox_style == "logseq" {
             TodoConfig {
-                completion_style: Regex::new(r"^\s*-\s*[A-Z]{4}").unwrap(),
-                completion_done: Regex::new(r"^\s*-\s*DONE\s").unwrap(),
-                tag_format: default_md.tag_format,
                 assignee_format: default_md.assignee_format,
+                completion_done: Regex::new(r"^\s*-\s*DONE\s").unwrap(),
+                completion_style: Regex::new(r"^\s*-\s*[A-Z]{4}").unwrap(),
                 date_format: default_md.date_format,
-                example_todo: String::from("- TODO"),
+                filter: FilterOption::None,
                 example_done: String::from("- DONE"),
+                example_todo: String::from("- TODO"),
+                tag_format: default_md.tag_format,
             }
         }
         // default to Markdown
@@ -272,6 +288,11 @@ impl TodoConfig {
             println!("Be careful: your config contains an invalid format! Defaulting to \"md\".");
             return default_md;
         }
+    }
+
+    pub fn override_filter(mut self, filter: FilterOption) -> TodoConfig {
+        self.filter = filter;
+        self
     }
 }
 

@@ -1,12 +1,27 @@
 mod todo;
 use crate::todo::*;
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 
 #[derive(Parser, Debug)]
 #[command(version)]
-struct Args {
+struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
+
+    #[command(flatten)]
+    filter_flag: Option<FilterFlag>,
+}
+
+#[derive(Debug, Args)]
+#[group(required = true, multiple = false)]
+struct FilterFlag {
+    /// list only tasks that are not checked
+    #[arg(short, long)]
+    unchecked_only: bool,
+
+    /// list only tasks that are checked
+    #[arg(short, long)]
+    checked_only: bool,
 }
 
 #[derive(Debug, Subcommand)]
@@ -40,12 +55,27 @@ enum Commands {
     },
 }
 
+impl From<Option<FilterFlag>> for FilterOption {
+    fn from(ff: Option<FilterFlag>) -> Self {
+        let Some(ff) = ff else {
+            return FilterOption::None;
+        };
+        if ff.checked_only {
+            FilterOption::CheckedOnly
+        } else if ff.unchecked_only {
+            FilterOption::UncheckedOnly
+        } else {
+            FilterOption::None
+        }
+    }
+}
+
 fn main() {
-    let args = Args::parse();
+    let args = Cli::parse();
 
     // set up the configuration
     let conf_file: ConfigFile = ConfigFile::init();
-    let conf_todo = TodoConfig::new(&conf_file);
+    let conf_todo = TodoConfig::new(&conf_file).override_filter(args.filter_flag.into());
     let complete_path = conf_file.path.todo_path.join(&conf_file.path.todo_filename); // TODO: nasty workaround but best until fixed
 
     // get the todos
