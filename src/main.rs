@@ -13,7 +13,7 @@ struct Cli {
 }
 
 #[derive(Debug, Args)]
-#[group(required = true, multiple = false)]
+#[group(required = false, multiple = false)]
 struct FilterFlag {
     /// list only tasks that are not checked
     #[arg(short, long)]
