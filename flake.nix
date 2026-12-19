@@ -8,6 +8,11 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -15,6 +20,7 @@
       self,
       nixpkgs,
       rust-overlay,
+      git-hooks,
     }:
     let
       inherit (nixpkgs) lib;
@@ -31,6 +37,16 @@
         import nixpkgs {
           inherit system;
           overlays = [ rust-overlay.overlays.default ];
+        };
+
+      # installed into .git/hooks by the dev shell
+      mkPreCommitCheck =
+        system:
+        git-hooks.lib.${system}.run {
+          src = ./.;
+          hooks = {
+            commitizen.enable = true;
+          };
         };
 
       # shared between shell and build output
@@ -71,20 +87,25 @@
         };
 
       mkDevShell =
-        pkgs:
+        system:
         let
+          pkgs = mkPkgs system;
           toolchain = mkToolchain pkgs;
+          preCommitCheck = mkPreCommitCheck system;
         in
         pkgs.mkShell {
           packages = [
             toolchain
             pkgs.pkg-config
-          ];
+            pkgs.git
+          ]
+          ++ preCommitCheck.enabledPackages;
 
           env.RUST_SRC_PATH = "${toolchain}/lib/rustlib/src/rust/library";
 
           shellHook = ''
             echo "using rust $(rustc --version)"
+            ${preCommitCheck.shellHook}
           '';
         };
     in
@@ -94,7 +115,7 @@
       });
 
       devShells = lib.genAttrs systems (system: {
-        default = mkDevShell (mkPkgs system);
+        default = mkDevShell system;
       });
 
       apps = lib.genAttrs systems (system: {

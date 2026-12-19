@@ -1,4 +1,6 @@
-# Usage
+# todo-md-rs
+
+## Usage
 
 ```shell
 # list everything (more than listed here)
@@ -25,7 +27,9 @@ todo --unchecked-only   # or -u
 todo --checked-only     # or -c
 ```
 
-# Installation
+## Installation
+
+<!-- TBD: Nix-based installation -->
 
 This way is not optimal but currently the only one and it works. You do need to have [Rust](https://doc.rust-lang.org/cargo/getting-started/installation.html) and [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) installed.
 
@@ -38,7 +42,7 @@ cd todo-md-rs
 cargo install --path=.
 ```
 
-# Configuration
+## Configuration
 
 Upon launching the program for the first time it will ask you whether it should create a configuration file in `~/.config/todo-md-rs/`.
 If the configured todo file does not exist, it will also prompt you to create it (or enter a different path/filename, which updates the config).
@@ -61,7 +65,19 @@ todo_filename = "todo.md"
 checkbox_style = "md"
 ```
 
-# Thoughts
+## Development
+
+This project relies on [Nix](https://nixos.org/) for setting you up with a working development environment.
+
+- intended Rust toolchain
+- pre-commit hooks (see [best practices](https://commitizen-tools.github.io/commitizen/tutorials/writing_commits/))
+- eventually: packaging
+
+If you noticed [.envrc](./.envrc), it's used by [direnv](https://direnv.net/) which automatically activates the dev shell with everything you need.
+
+That said, you can get away without using Nix but the setup is a lot more involved than I'm willing to regurgitate here.
+
+## Thoughts
 
 This program should fulfill certian requirements:
 
@@ -71,7 +87,7 @@ This program should fulfill certian requirements:
 - by default, the program should comply with standards
   - however, as workflows can be very different, the possibility to customize aspects should be given
 
-# Decisions
+## Decisions
 
 > Feel free to discuss those. I am always open for suggestions/help.
 
@@ -81,7 +97,7 @@ This program should fulfill certian requirements:
   - This approach is prone to user error as users could accidentally remove tasks with the wrong ID.
   - If you choose to list tasks and then act upon the listed IDs, the operation should be succesful, though.
 
-# Features TODO
+## Features TODO
 
 - [ ] tests / code improvement
   - [ ] solve problem of creating tests interacting with runtime prompts and file reading
